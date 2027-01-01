@@ -25,9 +25,11 @@ const DEALER_CONFIG = {
   googleSheets: {
     spreadsheetId: "1SVcrZNxtt6NgCpMDaTfWjNouH8FYgseoQ_A-OU72Jkg",
     sheetName: "Polytek LP",
+    // Leads that filled in the hidden spam-trap field. Kept apart, never thrown away.
+    spamSheetName: "Polytek LP Spam Check",
   },
   email: {
-    recipient: "jay@powrful.com",
+    recipient: "info@powrful.com, media@powrful.com, jay@powrful.com",
   },
   hatch: {
     source: "custom:landing-page-polytek",
@@ -73,7 +75,7 @@ async function appendToGoogleSheet(spreadsheetId, sheetName, row) {
     const response = await sheets.spreadsheets.values.append({
       spreadsheetId,
       range,
-      valueInputOption: "USER_ENTERED",
+      valueInputOption: "RAW", // store what people type as plain text, never run it as a formula
       requestBody: { values: [row] },
     });
 
@@ -85,11 +87,61 @@ async function appendToGoogleSheet(spreadsheetId, sheetName, row) {
   }
 }
 
-async function sendEmailNotification(recipient, fname, lname, phone, email, zip, step1, step2, step3) {
+// Makes the spam-check tab the first time it is needed, right after the main lead tab.
+// The tab and its header row are made in one request, so two leads arriving together can't collide.
+async function ensureSpamTab(spreadsheetId, sheetName, spamSheetName) {
+  try {
+    const sheets = await initSheetsClient();
+    const { data } = await sheets.spreadsheets.get({
+      spreadsheetId,
+      fields: "sheets.properties(sheetId,title,index)",
+    });
+    const tabs = (data.sheets || []).map((t) => t.properties);
+    if (tabs.some((t) => t.title === spamSheetName)) return;
+
+    const main = tabs.find((t) => t.title === sheetName);
+    const used = new Set(tabs.map((t) => t.sheetId));
+    let sheetId;
+    do { sheetId = Math.floor(Math.random() * 2000000000) + 1; } while (used.has(sheetId));
+    const headers = ["Timestamp", "First Name", "Last Name", "Phone", "Email", "Zip Code", "Project Type", "Timeline", "Homeowner Status"];
+
+    await sheets.spreadsheets.batchUpdate({
+      spreadsheetId,
+      requestBody: {
+        requests: [
+          { addSheet: { properties: {
+            sheetId,
+            title: spamSheetName,
+            ...(main ? { index: main.index + 1 } : {}),
+            gridProperties: { rowCount: 1000, columnCount: 26, frozenRowCount: 1 },
+          } } },
+          { updateCells: {
+            start: { sheetId, rowIndex: 0, columnIndex: 0 },
+            rows: [{ values: headers.map((h) => ({ userEnteredValue: { stringValue: h } })) }],
+            fields: "userEnteredValue",
+          } },
+        ],
+      },
+    });
+    console.log("Sheets: spam-check tab created");
+  } catch (err) {
+    // Another lead may have just made it. If not, the save that follows fails and the email still goes out.
+    console.error("Spam-check tab:", err.message);
+  }
+}
+
+async function sendEmailNotification(recipient, { fname, lname, phone, email, zip, step1, step2, step3, flagged, sheetsOk, spamSheetName }) {
   try {
     const transporter = await initGmailTransporter();
 
-    const emailBody = `
+    const warning = flagged
+      ? `
+POSSIBLE SPAM: the hidden spam-trap field was filled in. Bots do that, and now and then a browser's autofill does.
+${sheetsOk ? `This one is on the "${spamSheetName}" tab` : "It could NOT be saved to the sheet, so this email is the only copy"} and was NOT sent to Hatch. If it looks real, call them.
+`
+      : "";
+
+    const emailBody = `${warning}
 New Lead Received:
 
 Name: ${fname} ${lname}
@@ -97,9 +149,7 @@ Phone: ${phone}
 Email: ${email}
 Zip Code: ${zip}
 
-Project Type: ${step1 || "Not specified"}
-Timeline: ${step2 || "Not specified"}
-Homeowner: ${step3 || "Not specified"}
+Project Type: ${step1 || "Not specified"}${step2 ? `\nTimeline: ${step2}` : ""}${step3 ? `\nHomeowner: ${step3}` : ""}
 
 ---
 This email was sent automatically from your landing page form.
@@ -108,7 +158,7 @@ This email was sent automatically from your landing page form.
     await transporter.sendMail({
       from: process.env.GMAIL_USER || "jay@powrful.com",
       to: recipient,
-      subject: `New Lead: ${fname} ${lname}`,
+      subject: `${flagged ? "Possible Spam" : "New Lead"}: ${fname} ${lname}`,
       text: emailBody,
     });
 
@@ -140,8 +190,9 @@ async function createHatchContact({ fname, lname, phone, email, zip, step1, step
       details: {
         zip: zip || "",
         projectType: step1 || "",
-        timeline: step2 || "",
-        homeowner: step3 || "",
+        // The quiz no longer asks these two (2027-01-01). Sent only if an older open page still has them.
+        ...(step2 ? { timeline: step2 } : {}),
+        ...(step3 ? { homeowner: step3 } : {}),
         landingPage: landingPage || "unknown",
         submittedAt: new Date().toISOString(),
       },
@@ -231,18 +282,15 @@ export default async function handler(req, res) {
   }
 
   const data = req.body || {};
-  const { fname, lname, phone, email, zip, step1, step2, step3, website, turnstileToken } = data;
+  const { fname, lname, phone, email, zip, step1, step2, step3, turnstileToken } = data;
 
   // ─────────────────────────────────────────────────────────
-  // SPAM PROTECTION — Honeypot
-  // Bots fill all fields including the hidden "website" field.
-  // Real users can't see it, so it should always be empty.
+  // SPAM PROTECTION — hidden field
+  // Real users can't see it, so it should be empty. A filled one never drops the lead: it still has to pass
+  // every check below, then goes to its own tab and a marked email instead of the main tab and Hatch.
+  // `website` is the field's old name, still sent by pages opened before the change.
   // ─────────────────────────────────────────────────────────
-  if (website && String(website).trim() !== "") {
-    console.log("Honeypot triggered — silent reject");
-    // Return success to not tip off bots
-    return res.status(200).json({ success: true });
-  }
+  const flagged = [data.polytek_hp, data.website].some((v) => v != null && String(v).trim() !== "");
 
   // ─────────────────────────────────────────────────────────
   // BOT PROTECTION — Cloudflare Turnstile
@@ -308,11 +356,9 @@ export default async function handler(req, res) {
   // ─────────────────────────────────────────────────────────
   let sheetsOk = false;
   if (process.env.GOOGLE_SERVICE_ACCOUNT_JSON) {
-    sheetsOk = await appendToGoogleSheet(
-      DEALER_CONFIG.googleSheets.spreadsheetId,
-      DEALER_CONFIG.googleSheets.sheetName,
-      row
-    );
+    const { spreadsheetId, sheetName, spamSheetName } = DEALER_CONFIG.googleSheets;
+    if (flagged) await ensureSpamTab(spreadsheetId, sheetName, spamSheetName);
+    sheetsOk = await appendToGoogleSheet(spreadsheetId, flagged ? spamSheetName : sheetName, row);
   } else {
     console.error("GOOGLE_SERVICE_ACCOUNT_JSON not set");
   }
@@ -322,19 +368,21 @@ export default async function handler(req, res) {
   // ─────────────────────────────────────────────────────────
   let emailOk = false;
   if (process.env.GMAIL_APP_PASSWORD) {
-    emailOk = await sendEmailNotification(
-      DEALER_CONFIG.email.recipient,
-      fname, lname, phone, email, zip, step1, step2, step3
-    );
+    emailOk = await sendEmailNotification(DEALER_CONFIG.email.recipient, {
+      fname, lname, phone, email, zip, step1, step2, step3, flagged, sheetsOk,
+      spamSheetName: DEALER_CONFIG.googleSheets.spamSheetName,
+    });
   } else {
     console.error("GMAIL_APP_PASSWORD not set");
   }
 
   // ─────────────────────────────────────────────────────────
-  // 3. Hatch CRM — Create Contact (non-critical)
+  // 3. Hatch CRM — Create Contact (non-critical). Skipped for flagged leads, so Hatch never texts a bot's number.
   // ─────────────────────────────────────────────────────────
   let hatchOk = false;
-  if (process.env.HATCH_API_KEY) {
+  if (flagged) {
+    console.log("honeypot_filled_delivered: spam-check tab and email only");
+  } else if (process.env.HATCH_API_KEY) {
     hatchOk = await createHatchContact({
       fname,
       lname,
