@@ -734,7 +734,8 @@ src="https://www.facebook.com/tr?id=422998563057233&ev=PageView&noscript=1"
     advanceTimer = setTimeout(showStep, 220, 2);
   });
 
-  // Same rules the server uses, so nobody is turned away after pressing the button
+  // Same rules the server uses, so nobody is turned away after pressing the button.
+  // Last name is required here on purpose; the server would accept a blank one.
   var checks = {
     fname: function (v) { return v !== ''; },
     lname: function (v) { return v !== ''; },
