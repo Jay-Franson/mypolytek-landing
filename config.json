@@ -16,7 +16,15 @@
     "logo": "Polytek of Rochester"
   },
   "hero": {
-    "regions": ["Rochester", "Owatonna", "Austin", "Albert Lea", "Mason City", "La Crosse", "Eau Claire"],
+    "regions": [
+      "Rochester",
+      "Owatonna",
+      "Austin",
+      "Albert Lea",
+      "Mason City",
+      "La Crosse",
+      "Eau Claire"
+    ],
     "headline": "One Day Surface Coatings",
     "headlineHighlight": "That Last a Lifetime",
     "subheading": "Advanced polyurea materials installed by factory-trained technicians. 4x stronger than epoxy. One-day installation.",
@@ -25,18 +33,32 @@
   "promotion": {
     "headline": "Limited Time Offer",
     "description": "Up to $750 off + Floors start at $79/mo",
-    "deadline": "Contact for details"
+    "deadline": "Contact for details",
+    "formLine": "Submit now to lock in up to $750 off."
   },
   "services": [
-    { "name": "Garage Floors", "icon": "🏠" },
-    { "name": "Basements", "icon": "🏚️" },
-    { "name": "Patios & Outdoor", "icon": "☀️" },
-    { "name": "Commercial", "icon": "🏢" }
+    {
+      "name": "Garage Floors",
+      "icon": "garage"
+    },
+    {
+      "name": "Basements",
+      "icon": "stairs"
+    },
+    {
+      "name": "Patios & Outdoor",
+      "icon": "sun"
+    },
+    {
+      "name": "Commercial",
+      "icon": "building"
+    }
   ],
   "socialProof": {
-    "rating": "4.8/5",
-    "reviews": 250,
-    "customers": "6000+"
+    "rating": "4.8",
+    "reviews": 379,
+    "customers": "6000+",
+    "url": "https://www.google.com/maps?cid=2210410392457820238"
   },
   "comparison": {
     "competitor": "Traditional Epoxy",
@@ -48,38 +70,123 @@
       "sheetName": "Polytek LP"
     },
     "email": {
-      "recipient": "jay@powrful.com"
+      "recipient": "set in api/submit-lead.js"
     },
     "hatch": {
       "source": "custom:landing-page-polytek"
     }
   },
   "gallery": [
-    { "src": "/images/gallery/polytekgarage.jpg", "alt": "Polytek garage floor installation" },
-    { "src": "/images/gallery/polytekgarageseamupclose.jpg", "alt": "Close-up of polyurea seam" },
-    { "src": "/images/gallery/upclosegaragefloorpolytek.jpg", "alt": "Detailed view of garage floor coating" },
-    { "src": "/images/gallery/shopfloorpolytek.jpg", "alt": "Commercial shop floor coating" },
-    { "src": "/images/gallery/installerimagepolytekgarage.jpg", "alt": "Polytek installer at work" },
-    { "src": "/images/gallery/handgrinderinstallerpolytekgarage.jpg", "alt": "Installation process with grinder" },
-    { "src": "/images/gallery/grinderimagepolytekgarage.jpg", "alt": "Grinding preparation for coating" },
-    { "src": "/images/gallery/polytektrailerindriveway.jpg", "alt": "Polytek job site with trailer" }
+    {
+      "src": "/images/gallery/web/polytekgarage.webp",
+      "alt": "Finished garage with a gray flake floor",
+      "caption": "Polytek garage floor installation",
+      "group": "finished",
+      "full": "/images/gallery/large/polytekgarage.webp"
+    },
+    {
+      "src": "/images/gallery/web/shopfloorpolytek.webp",
+      "alt": "Finished shop with a dark gray flake floor",
+      "caption": "Commercial shop floor coating",
+      "group": "finished",
+      "full": "/images/gallery/large/shopfloorpolytek.webp"
+    },
+    {
+      "src": "/images/gallery/web/upclosegaragefloorpolytek.webp",
+      "alt": "Low view across a black, white and gray flake garage floor",
+      "caption": "Detailed view of garage floor coating",
+      "group": "finished",
+      "full": "/images/gallery/large/upclosegaragefloorpolytek.webp"
+    },
+    {
+      "src": "/images/gallery/web/polytekgarageseamupclose.webp",
+      "alt": "Close-up of flake coating where two floor joints cross",
+      "caption": "Close-up of polyurea seam",
+      "group": "finished",
+      "full": "/images/gallery/large/polytekgarageseamupclose.webp"
+    },
+    {
+      "src": "/images/gallery/web/polytektrailerindriveway.webp",
+      "alt": "Finished garage floor with the Polytek trailer outside",
+      "caption": "Polytek job site with trailer",
+      "group": "finished",
+      "full": "/images/gallery/large/polytektrailerindriveway.webp"
+    },
+    {
+      "src": "/images/gallery/web/grinderimagepolytekgarage.webp",
+      "alt": "Floor grinder in an open garage",
+      "caption": "Grinding preparation for coating",
+      "group": "prep",
+      "full": "/images/gallery/large/grinderimagepolytekgarage.webp"
+    },
+    {
+      "src": "/images/gallery/web/handgrinderinstallerpolytekgarage.webp",
+      "alt": "Installer hand grinding along a garage wall",
+      "caption": "Installation process with grinder",
+      "group": "prep",
+      "full": "/images/gallery/large/handgrinderinstallerpolytekgarage.webp"
+    },
+    {
+      "src": "/images/gallery/web/installerimagepolytekgarage.webp",
+      "alt": "Installer grinding a garage floor with the door covered",
+      "caption": "Polytek installer at work",
+      "group": "prep",
+      "full": "/images/gallery/large/installerimagepolytekgarage.webp"
+    }
   ],
   "testimonials": [
     {
-      "text": "Travis and Justin are the finest young men you could ever have working on your project! My floor looks like a million bucks. And we just LOVE how the front step turned out, too. It all looks so beautiful… we don't want to drive on it!",
-      "author": "D. Andrischo"
+      "text": "I had my 30x30 garage done as well as a sidewalk. Both look great.",
+      "author": "Brian Flick",
+      "stars": 5,
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT205MU5HUkRaR3BxWVVkUGRXUldlak4yVkdVNFFXYxAB!2m1!1s0x0:0x1eacf48a6a47b84e!3m1!1s2@1:CAIQACodChtycF9oOm91NGRDZGpqYUdPdWRWejN2VGU4QWc%7C%7C?hl=en-US",
+      "photo": "/images/reviews/brian-flick.webp",
+      "photoAlt": "Brian Flick's finished garage floor"
+    },
+    {
+      "text": "Great job by Polytek. Long day for Adam and Tony. Completed the garage and steps in one day.",
+      "author": "John Thiel",
+      "stars": 5,
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sChdDSUhNMG9nS0VJQ0FnTURBa195S3FBRRAB!2m1!1s0x0:0x1eacf48a6a47b84e!3m1!1s2@1:CIHM0ogKEICAgMDAk_yKqAE%7CCgwIzdStvQYQ-PW1yQE%7C?hl=en-US",
+      "photo": "/images/reviews/john-thiel.webp",
+      "photoAlt": "John Thiel's finished garage floor"
     },
     {
       "text": "Super professional workers and work was done in a timely manner!!! Looks amazing",
-      "author": "Mark Moehle"
+      "author": "Mark Moehle",
+      "stars": 5,
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2pOd1ZreE9NM0phVTBFNWEyaEpVMUJMVEcxV2NIYxAB!2m1!1s0x0:0x1eacf48a6a47b84e!3m1!1s2@1:CAIQACodChtycF9oOjNwVkxOM3JaU0E5a2hJU1BLTG1WcHc%7C%7C?hl=en-US",
+      "photo": "/images/reviews/mark-moehle.webp",
+      "photoAlt": "Mark Moehle's finished floor"
     },
     {
-      "text": "Awesome work. We have more projects lined up with polytek. Thanks!",
-      "author": "Laredoggg"
+      "text": "Excellent job.  Our garage floor was very pitted and had \"potholes\" in it.  Now it's gorgeous!",
+      "author": "Mitch and Connie Morrison",
+      "stars": 5,
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2pKNmVIcENNa3AwYkhScE1VZHNla3BRU2tkV2MxRRAB!2m1!1s0x0:0x1eacf48a6a47b84e!3m1!1s2@1:CAIQACodChtycF9oOjJ6eHpCMkp0bHRpMUdsekpQSkdWc1E%7C%7C?hl=en-US"
     },
     {
-      "text": "We had our large front & two back porches including steps and front walkway repurposed. Everything looks fantastic!",
-      "author": "Sandy Pearson"
+      "text": "Everyone was knowledgeable about the product, and the install crew did a fantastic job! Highly recommend.",
+      "author": "Sue Biagini",
+      "stars": 5,
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25wUlNGVm5XRFo1TTFveGNHSndTRjlLWjJkUmNIYxAB!2m1!1s0x0:0x1eacf48a6a47b84e!3m1!1s2@1:CAIQACodChtycF9oOnpRSFVnWDZ5M1oxcGJwSF9KZ2dRcHc%7C%7C?hl=en-US"
+    },
+    {
+      "text": "Our sun porch floor is beautiful! The installers were very friendly and did a great job cleaning everything up",
+      "author": "Mary Humpal",
+      "stars": 5,
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT21OYVpFUkNNM2xUY25kdVJVVkRTR2w0UjFKUFVWRRAB!2m1!1s0x0:0x1eacf48a6a47b84e!3m1!1s2@1:CAIQACodChtycF9oOmNaZERCM3lTcnduRUVDSGl4R1JPUVE%7C%7C?hl=en-US"
     }
-  ]
+  ],
+  "beforeAfter": {
+    "before": "/images/gallery/web/pa-vang-before.webp",
+    "after": "/images/gallery/web/pa-vang-after.webp",
+    "beforeAlt": "Bare gray concrete garage floor before coating",
+    "afterAlt": "The same garage with a finished gray flake floor"
+  },
+  "video": {
+    "src": "/videos/garage-transformation.mp4",
+    "poster": "/images/gallery/web/video-poster.webp",
+    "label": "Video of a Polytek crew coating a garage floor"
+  }
 }

@@ -6,7 +6,7 @@ multi-step form and pushes them to Google Sheets, Gmail, and Hatch CRM.
 ## Integrations
 
 - ✅ **Google Sheets** - Leads saved to the "Polytek LP" tab in the Powrful spreadsheet
-- ✅ **Gmail Notifications** - Email alerts sent to jay@powrful.com
+- ✅ **Gmail Notifications** - Email alerts sent to info@, media@ and jay@powrful.com
 - ✅ **Hatch CRM** - Contacts auto-created in Hatch with source `custom:landing-page-polytek`
 
 > Integration destinations (sheet ID, email recipient, Hatch source) are
@@ -46,8 +46,8 @@ GMAIL_USER=jay@powrful.com   # override the sending Gmail account
 ## Security
 
 - **Server-owned integration config** — sheet/email/Hatch targets are not accepted from the client.
-- **Honeypot spam protection** — hidden `website` field; submissions with a
-  filled honeypot are silently accepted and discarded.
+- **Hidden spam-trap field** (`polytek_hp`) — a filled one never drops the lead. It goes to the
+  "Polytek LP Spam Check" tab (made the first time it is needed) and a "Possible Spam" email, and is not sent to Hatch.
 - **Server-side validation** — email, phone, and zip format are validated before any external call.
 
 For paid/ad traffic, consider also adding Cloudflare Turnstile.
